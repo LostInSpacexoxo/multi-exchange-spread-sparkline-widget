@@ -168,3 +168,25 @@ for (const venue of venues)
       }
     },
   )
+
+test('a numeric cancel ID must round-trip exactly before a request can be sent', async () => {
+  process.env.BINANCE_API_KEY = random()
+  process.env.BINANCE_API_SECRET = random()
+  const auth = credentials('binance')
+  for (const id of ['9007199254740993', '003', '1e3', '0']) {
+    await assert.rejects(
+      signed(
+        {
+          venue: 'binance',
+          symbol: 'BTC/USDT',
+          side: 'buy',
+          price: '10',
+          size: '1',
+        },
+        auth,
+        id,
+      ),
+      /represented exactly/,
+    )
+  }
+})

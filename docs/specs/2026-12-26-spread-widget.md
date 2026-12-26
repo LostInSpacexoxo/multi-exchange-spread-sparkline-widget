@@ -24,3 +24,12 @@ Cover calculations, partial failures, fixtures, embedding, loopback serving,
 order guards and real SDK signed requests against offline mocks. Run typecheck,
 build, lint, offline tests and package verification. Verify the live public test
 fails closed without its opt-in. Do not contact production during development.
+
+## Implementation details
+- Time out a venue after 9.5 seconds and share overlapping polls. Use exact
+  spot symbols, including UBTC/USDC for Hyperliquid in the gated smoke test.
+- Require the winning venue and a price bound on live submissions. Reserve
+  rounded-up cents before signing. Limit orders to 25 quote units, 75 per
+  process, 150 per rolling day and four open reservations per local journal.
+- Bind cancellation to the journal reference and credential fingerprint.
+  Reject numeric order IDs that cannot round-trip exactly.

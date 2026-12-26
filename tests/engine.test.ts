@@ -67,3 +67,23 @@ test('normalizes symbols and draws flat, empty and variable paths', () => {
   assert.equal(sparkline([4, 4]), 'M0 12L100 12')
   assert.equal(sparkline([1, 3, 2]), 'M0 23L50 1L100 12')
 })
+
+test('overlapping polls share work and one hanging venue cannot block the rest', async () => {
+  let calls = 0
+  const engine = new SpreadEngine(
+    ['BTC/USD'],
+    async (venue) => {
+      calls++
+      if (venue === 'kucoin') return new Promise<never>(() => {})
+      return { bid: 1, ask: 1 }
+    },
+    60,
+    20,
+  )
+  const [a, b] = await Promise.all([engine.poll(), engine.poll()])
+  assert.equal(calls, 10)
+  assert.deepEqual(a, b)
+  assert.deepEqual(a[0].unavailable, ['kucoin'])
+  assert.equal(a[0].rows[0].spreadBps, 0)
+  assert.equal(a[0].rows.length, 9)
+})

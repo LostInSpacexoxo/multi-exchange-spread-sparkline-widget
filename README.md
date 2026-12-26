@@ -7,7 +7,8 @@ npx multi-exchange-spread-sparkline-widget serve --fixture --symbols BTC/USDT,ET
 
 Open [the local demo](http://127.0.0.1:8787). Requires Node.js 22.13+ and a modern browser. The demo shows ranked spot spreads, price dispersion and rolling SVG sparklines. Remove `--fixture` for keyless public polling.
 
-> **Hyperliquid referral and 0.1% builder fee**  
+> **Hyperliquid referral and 0.1% builder fee**
+>
 > On trading actions the SDK attempts to set the SIEBLY referral. It includes the Siebly builder with a **0.1%** fee after confirming approval. A main-wallet signer may automatically approve the fee in the background. API wallets cannot approve it. Review the [SDK's referral and builder details](https://github.com/sieblyio/hyperliquid-api#referral--builder-codes-4-fee-discount) before using live mode. Public reads and previews require no signer.
 
 To install from GitHub with npm and Git instead, allow the TypeScript build to run during installation.
@@ -25,7 +26,7 @@ npx multi-exchange-spread-sparkline-widget snapshot --symbols BTC/USDT,BTC/USD,U
 npx multi-exchange-spread-sparkline-widget serve --symbols BTC/USDT,ETH/USDT,SOL/USDT --port 8787
 ```
 
-The CLI defaults to BTC/USDT and accepts up to ten comma-separated pairs. Each snapshot contains a `fixture` flag and a `snapshots` array. The server binds to 127.0.0.1 and exposes `GET /api/snapshot`, the demo and two browser bundles. It polls on demand, shares concurrent requests and caches responses for three seconds. Cross-origin reads are allowed. There are no trading routes, credential forms or telemetry.
+The CLI defaults to BTC/USDT and accepts up to ten comma-separated pairs. Each snapshot contains a `fixture` flag and a `snapshots` array. The server binds to 127.0.0.1 and exposes `GET /api/snapshot`, the demo and two browser bundles. It polls on demand, shares concurrent requests and caches responses for three seconds. Each venue has a 9.5 second deadline per sample. Cross-origin reads are allowed. There are no trading routes, credential forms or telemetry.
 
 - Each current spread is `10,000 × (ask − bid) / midpoint` in basis points. The rank starts at 1 for the tightest spread. Exact ties follow the SDK table below.
 - The BBO gap compares the lowest ask with the highest bid using the same formula. A negative gap indicates crossed quotes. Mid range compares the highest and lowest venue midpoints relative to their average. The readings are asynchronous and exclude fees and available size.
@@ -153,7 +154,7 @@ npm test
 npm run verify:package
 ```
 
-The offline suite mocks signed requests with ephemeral test credentials. Package verification requires tar and npm registry access. It checks the archive contents, installs into a temporary directory, runs the CLI and checks ESM and TypeScript consumers.
+Use Node 24.15+ for development with jsdom. The offline suite mocks signed requests with ephemeral test credentials. Package verification requires tar and npm registry access. It checks the archive contents, installs into a temporary directory, runs the CLI and checks ESM and TypeScript consumers.
 
 `npm run test:live` exits nonzero without opt-in. `RUN_LIVE_TESTS=1 npm run test:live` contacts all ten public markets, prints one PASS or FAIL per SDK and exits nonzero on any failure. It never submits orders.
 

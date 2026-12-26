@@ -47,6 +47,13 @@ function checked(value: unknown) {
   throw Error('No confirmed order ID')
 }
 
+function numericId(id: string) {
+  const number = Number(id)
+  if (!Number.isSafeInteger(number) || number <= 0 || String(number) !== id)
+    throw Error('Order ID cannot be represented exactly')
+  return number
+}
+
 // Only called after a journal reservation or an owned ID lookup.
 export async function signed(
   limit: Limit,
@@ -116,7 +123,7 @@ export async function signed(
       const a = asset.assetId
       if (id) {
         const result = await client.cancelOrders({
-          cancels: [{ a, o: Number(id) }],
+          cancels: [{ a, o: numericId(id) }],
         })
         return checked(
           result.status === 'ok' &&
@@ -183,7 +190,7 @@ export async function signed(
         network,
       )
       const result = id
-        ? await client.cancelOrder({ orderId: Number(id), symbol: compact })
+        ? await client.cancelOrder({ orderId: numericId(id), symbol: compact })
         : await client.submitNewOrder({
             symbol: compact,
             side: upper,

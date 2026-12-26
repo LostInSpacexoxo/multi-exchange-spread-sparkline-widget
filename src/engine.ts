@@ -1,4 +1,4 @@
-export const venues = [
+export const venues = Object.freeze([
   'gateio',
   'kucoin',
   'coinbase',
@@ -9,7 +9,7 @@ export const venues = [
   'bybit',
   'okx',
   'bitget',
-] as const
+] as const)
 export type Venue = (typeof venues)[number]
 export interface Book {
   bid: number
@@ -95,10 +95,13 @@ export class SpreadEngine {
     symbols: string[],
     private source: QuoteSource,
     private size = 60,
+    private timeoutMs = 9500,
   ) {
     this.symbols = symbolsFrom(symbols.join(','))
     if (!Number.isInteger(size) || size < 1 || size > 1000)
       throw Error('Invalid window')
+    if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 60000)
+      throw Error('Invalid timeout')
   }
 
   poll(): Promise<Snapshot[]> {
@@ -113,8 +116,19 @@ export class SpreadEngine {
     const timestamp = Date.now()
     const samples = await Promise.all(
       venues.map(async (venue) => {
+        let timer: ReturnType<typeof setTimeout> | undefined
         try {
-          const { bid, ask } = await this.source(venue, symbol)
+          // A slow metadata lookup must not stall every other book.
+          const deadline = new Promise<never>((_, reject) => {
+            timer = setTimeout(
+              () => reject(Error('Book deadline exceeded')),
+              this.timeoutMs,
+            )
+          })
+          const { bid, ask } = await Promise.race([
+            this.source(venue, symbol),
+            deadline,
+          ])
           if (!(bid > 0 && ask >= bid && Number.isFinite(bid + ask))) return
           const spreadBps = bps(bid, ask)
           const key = symbol + ':' + venue
@@ -141,6 +155,8 @@ export class SpreadEngine {
           }
         } catch {
           return undefined
+        } finally {
+          clearTimeout(timer)
         }
       }),
     )

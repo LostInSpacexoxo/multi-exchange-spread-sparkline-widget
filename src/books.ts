@@ -33,7 +33,7 @@ export function pairs(symbol: string) {
     dash: symbol.replace('/', '-'),
     underscore: symbol.replace('/', '_'),
     lower: compact.toLowerCase(),
-    pair: compact.replace(/^BTC/, 'XBT'),
+    pair: symbol.replace(/^BTC\//, 'XBT/').replace('/', ''),
   }
 }
 
