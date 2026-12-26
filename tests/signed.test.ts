@@ -91,14 +91,14 @@ for (const venue of venues)
       try {
         assert.equal(await signed(order, auth), '42')
         assert.equal(await signed(order, auth, '42'), '42')
-      } catch (e) {
+      } catch {
         // Avoid printing SDK exceptions containing request material.
         throw Error(
           venue +
             ' failed after ' +
             requests.length +
             ' signed calls: ' +
-            (e instanceof Error ? e.name : 'SDK response'),
+            'SDK response',
         )
       } finally {
         nock.cleanAll()

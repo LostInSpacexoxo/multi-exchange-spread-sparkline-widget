@@ -44,7 +44,7 @@ function transact<T>(fn: (entries: Entry[]) => T, write = true): T {
       entries = JSON.parse(readFileSync(file, 'utf8'))
     } catch (e) {
       if ((e as NodeJS.ErrnoException).code !== 'ENOENT')
-        throw Error('Unreadable journal')
+        throw Error('Unreadable journal', { cause: e })
       entries = []
     }
     if (

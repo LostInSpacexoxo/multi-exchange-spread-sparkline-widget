@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Spot spread monitor</title>
+    <style>
+      body {
+        margin: 0;
+        color: #e7edf9;
+        background: #0b111c;
+        font-family: system-ui, sans-serif;
+      }
+      main {
+        max-width: 1040px;
+        margin: 6vh auto;
+        padding: 0 4vw;
+      }
+      h1 {
+        font-weight: 600;
+        letter-spacing: -0.04em;
+        margin: 0;
+        font-size: clamp(26px, 4vw, 36px);
+      }
+      p {
+        font-size: 14px;
+        color: #a6b6cc;
+        margin: 8px 0 28px;
+      }
+      .embed main {
+        margin: 0;
+        max-width: none;
+        padding: 0;
+      }
+      .embed header {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Spot spread monitor</h1>
+        <p>
+          Compare bid and ask prices across venues. Spreads are ranked from
+          tightest to widest.
+        </p>
+      </header>
+      <div data-siebly-spread-sparkline-widget></div>
+    </main>
+    <script>
+      const params = new URLSearchParams(location.search)
+      if (window.self !== window.top || params.has('embed'))
+        document.body.className = 'embed'
+      const widget = document.querySelector(
+        '[data-siebly-spread-sparkline-widget]',
+      )
+      widget.dataset.symbol = params.get('symbol') || ''
+      const localFile = location.protocol === 'file:'
+      if (localFile)
+        widget.dataset.endpoint = 'http://127.0.0.1:8787/api/snapshot'
+      const script = document.createElement('script')
+      script.src = localFile ? '../dist/widget.js' : '/widget.js'
+      document.body.append(script)
+    </script>
+  </body>
+</html>
