@@ -27,7 +27,8 @@ export function credentials(venue: Venue) {
     return value
   }
   const apiKey = venue === 'hyperliquid' ? '' : read('API_KEY')
-  const apiSecret = read(venue === 'hyperliquid' ? 'PRIVATE_KEY' : 'API_SECRET')
+  const apiSecret =
+    venue === 'hyperliquid' ? read('PRIVATE_KEY') : read('API_SECRET')
   const apiPass = ['bitget', 'kucoin', 'okx'].includes(venue)
     ? read('PASSPHRASE')
     : ''
